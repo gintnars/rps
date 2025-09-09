@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .game-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .choices {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #result {
+            font-size: 18px;
+            margin: 20px 0;
+        }
+        #scoreboard {
+            margin-top: 20px;
+        }
+        #reset {
+            background-color: #ff4444;
+        }
+        #reset:hover {
+            background-color: #cc0000;
+        }
+    </style>
+</head>
+<body>
+    <h1>Rock Paper Scissors</h1>
+    <div class="game-container">
+        <div class="choices">
+            <button onclick="play('rock')">Rock</button>
+            <button onclick="play('paper')">Paper</button>
+            <button onclick="play('scissors')">Scissors</button>
+        </div>
+        <div id="result"></div>
+        <div id="scoreboard">
+            <p>Wins: <span id="wins">0</span></p>
+            <p>Losses: <span id="losses">0</span></p>
+            <p>Ties: <span id="ties">0</span></p>
+        </div>
+        <button id="reset" onclick="resetScore()">Reset Score</button>
+    </div>
+
+    <script>
+        const choices = ['rock', 'paper', 'scissors'];
+        let scores = JSON.parse(localStorage.getItem('rpsScores')) || {
+            wins: 0,
+            losses: 0,
+            ties: 0
+        };
+
+        function updateScoreboard() {
+            document.getElementById('wins').textContent = scores.wins;
+            document.getElementById('losses').textContent = scores.losses;
+            document.getElementById('ties').textContent = scores.ties;
+            localStorage.setItem('rpsScores', JSON.stringify(scores));
+        }
+
+        function getComputerChoice() {
+            return choices[Math.floor(Math.random() * 3)];
+        }
+
+        function determineWinner(player, computer) {
+            if (player === computer) return 'tie';
+            if (
+                (player === 'rock' && computer === 'scissors') ||
+                (player === 'paper' && computer === 'rock') ||
+                (player === 'scissors' && computer === 'paper')
+            ) return 'win';
+            return 'loss';
+        }
+
+        function play(playerChoice) {
+            const computerChoice = getComputerChoice();
+            const result = determineWinner(playerChoice, computerChoice);
+            
+            let resultText = `You chose ${playerChoice}, computer chose ${computerChoice}. `;
+            if (result === 'win') {
+                scores.wins++;
+                resultText += 'You win!';
+            } else if (result === 'loss') {
+                scores.losses++;
+                resultText += 'You lose!';
+            } else {
+                scores.ties++;
+                resultText += "It's a tie!";
+            }
+
+            document.getElementById('result').textContent = resultText;
+            updateScoreboard();
+        }
+
+        function resetScore() {
+            scores = { wins: 0, losses: 0, ties: 0 };
+            updateScoreboard();
+            document.getElementById('result').textContent = 'Score reset! Choose an option to start playing.';
+        }
+
+        // Initialize scoreboard on page load
+        updateScoreboard();
+    </script>
+</body>
+</html>
